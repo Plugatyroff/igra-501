@@ -1,0 +1,16 @@
+// Настройки для Cloudflare. Ничего менять не нужно.
+{
+  "name": "igra-501",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "TABLES", "class_name": "Table" },
+      { "name": "REGISTRY", "class_name": "Registry" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table", "Registry"] }]
+}

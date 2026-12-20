@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a3826">
+<title>501 — карты с друзьями</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0e4a34;--felt2:#0a3826;--rim:#5a2b17;--ink:#f3efe2;--mute:#b9c9bd;--gold:#f2c14e;--red:#c8102e;--card:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt2);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--rim);padding:14px 16px;border-bottom:4px solid #3c1b0d}
+header div{max-width:1100px;margin:auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font:800 40px/1.05 Unbounded,sans-serif;margin:0;color:var(--gold)}
+header p{margin:0;color:#f6dcc4}
+main{max-width:1100px;margin:auto;padding:16px}
+h2{font:600 22px/1.2 Unbounded,sans-serif;margin:0}
+h3{font:600 16px/1.2 Unbounded,sans-serif;margin:18px 0 8px}
+button,select,input{font:inherit;font-size:16px;border-radius:10px}
+button{min-height:44px;padding:8px 16px;border:0;background:var(--gold);color:#2a1a00;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #ffffff55}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select{min-height:44px;padding:8px 12px;border:1px solid #ffffff44;background:#00000033;color:var(--ink)}
+select option{color:#000}
+label{display:grid;gap:4px;color:var(--mute);font-size:14px}
+.wait{color:var(--mute)}
+#err{color:#ffb4b4;margin:0 0 8px}
+#err:empty{display:none}
+.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--felt);padding:16px;border-radius:16px;border:6px solid var(--rim);margin-bottom:12px}
+.form label{flex:1 1 200px}
+.howto{color:var(--mute);font-size:15px;max-width:70ch}
+.code{font:800 34px/1 Unbounded,sans-serif;letter-spacing:.12em;color:var(--gold)}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar span{color:var(--mute)}
+.net{font-size:14px;border-radius:8px;padding:2px 8px;background:#7a1f1f}
+.felt{background:radial-gradient(ellipse at center,#16674a 0%,var(--felt) 60%,#0b3d2b 100%);border:10px solid var(--rim);border-radius:28px;padding:16px;box-shadow:inset 0 0 40px #0008}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seat{background:#00000038;border-radius:12px;padding:10px;border:2px solid transparent}
+.seat.turn{border-color:var(--gold);box-shadow:0 0 18px #f2c14e55}
+.seat.off{opacity:.55}
+.seat .n{font-weight:700;overflow-wrap:anywhere}
+.seat .s{font:800 26px/1.1 Unbounded,sans-serif;color:var(--gold)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:13px;background:#ffffff1f;border-radius:6px;padding:1px 7px}
+.tag.y{background:var(--gold);color:#2a1a00}
+.tag.r{background:#7a1f1f}
+.mid{min-height:170px;display:grid;place-items:center;text-align:center;gap:8px;padding:14px 0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:end}
+.slot{display:grid;gap:4px;justify-items:center;font-size:13px;color:var(--mute)}
+.info{color:var(--mute);font-size:15px;margin:0}
+.info b{color:var(--ink)}
+.trump{font-size:15px;background:#00000040;border-radius:8px;padding:4px 10px}
+.card{width:64px;height:92px;border-radius:8px;background:var(--card);color:#111;border:1px solid #0004;box-shadow:0 2px 4px #0006;display:inline-grid;grid-template-rows:auto 1fr;padding:4px 6px;text-align:left;font:700 19px/1 Rubik,sans-serif;position:relative;min-height:0;flex:none}
+.card i{font-style:normal;font-size:32px;align-self:center;justify-self:center}
+.card.r{color:var(--red)}
+.card.back{background:repeating-linear-gradient(45deg,#7a2414 0 6px,#5a1a0e 6px 12px);border:3px solid var(--card)}
+.card.sm{width:42px;height:60px;font-size:14px}.card.sm i{font-size:20px}
+button.card{cursor:pointer;padding:4px 6px}
+button.card.ok{transform:translateY(-6px);box-shadow:0 6px 10px #000a}
+.card.no{filter:brightness(.6)}
+button.card.sel{outline:3px solid var(--gold);transform:translateY(-12px)}
+.card .m{position:absolute;bottom:3px;left:3px;right:3px;font-size:10px;background:var(--gold);color:#2a1a00;border-radius:4px;text-align:center;padding:1px}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:14px 0 4px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+.act p{margin:0;width:100%;text-align:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.log{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);max-height:260px;overflow:auto}
+.log li{padding:3px 0;border-bottom:1px solid #ffffff14}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid #ffffff1f}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:700;color:var(--gold)}
+.res{background:#00000040;border-radius:12px;padding:12px;width:min(520px,100%)}
+.big{font:800 28px/1.1 Unbounded,sans-serif;color:var(--gold);margin:0}
+details{margin-top:24px;background:var(--felt);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details li{margin:4px 0}
+@media(max-width:640px){.card{width:46px;height:68px;font-size:15px;padding:3px 4px}.card i{font-size:23px}.card.sm{width:36px;height:52px}.cols{grid-template-columns:minmax(0,1fr)}.seat .s{font-size:20px}h1{font-size:32px}.felt{padding:10px;border-width:6px}main{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div><h1>501</h1><p>Черви 100 · буби 80 · крести 60 · пики 40</p></div></header>
+<main>
+<p id="err" role="alert"></p>
+<section id="home">
+ <div class="form">
+  <label>Ваше имя за столом<input id="nick" maxlength="20" autocomplete="nickname"></label>
+  <button id="bCreate">Создать стол</button>
+ </div>
+ <div class="form">
+  <label>Код стола от друга<input id="code" maxlength="8" autocomplete="off" autocapitalize="none" placeholder="например k7m2p"></label>
+  <button id="bJoin">Войти по коду</button>
+ </div>
+ <div id="resume"></div>
+ <p class="howto">Один игрок создаёт стол и отправляет друзьям ссылку. Игра хранится на сервере: можно закрыть вкладку или сменить сеть, а потом снова открыть ту же ссылку и вернуться на своё место.</p>
+</section>
+<section id="table" hidden></section>
+<details><summary>Правила этой версии</summary><ul>
+<li>Трое игроков, 24 карты (9–туз). Каждому по 7 карт, 3 в прикуп.</li>
+<li>Очки карт: туз 11, десятка 10, король 4, дама 3, валет 2, девятка 0. Всего 120.</li>
+<li>Марьяж (король + дама одной масти): черви 100, буби 80, крести 60, пики 40. Объявляется автоматически, когда вы заходите с короля или дамы, а пара у вас на руке; не на первой взятке. Масть марьяжа становится козырем.</li>
+<li>Торговля: игрок слева от сдающего обязан 100, дальше по кругу шаг 5, пас — выбывает. Заказать больше 120 можно только при марьяжах на руке (120 + их сумма).</li>
+<li>Выигравший торговлю открывает прикуп всем, забирает его, отдаёт по карте каждому сопернику и может поднять заказ. Ходит первым.</li>
+<li>Ходить в масть обязательно; нет масти — нужно бить козырем; нет козыря — любая карта.</li>
+<li>Заказчик набрал заказ (взятки + марьяжи) — получает его в плюс, не набрал — в минус. Остальные записывают свои очки, округлённые до 5.</li>
+<li>Игра идёт до 501. Если до 501 дошли несколько, побеждает тот, у кого больше.</li>
+</ul></details>
+</main>
+<script>
+{
+'use strict';
+// ---------- справочник (только для показа; правила проверяет сервер) ----------
+const SU=['h','d','c','s'],SYM={h:'♥',d:'♦',c:'♣',s:'♠'},RED={h:1,d:1};
+const RN={'9':'9',J:'В',Q:'Д',K:'К','10':'10',A:'Т'};
+const MAR={h:100,d:80,c:60,s:40},MN={h:'черви',d:'буби',c:'крести',s:'пики'};
+const GOAL=501;
+const cs=c=>c.slice(-1),cr=c=>c.slice(0,-1);
+const marIn=h=>SU.reduce((t,s)=>t+(h.includes('K'+s)&&h.includes('Q'+s)?MAR[s]:0),0);
+const maxBid=h=>120+marIn(h);
+const ctxt=c=>RN[cr(c)]+SYM[cs(c)];
+const nm=(v,i)=>v.players[i]?.nick||'Игрок '+(i+1);
+function legal(v,p){const h=v.hands[p];if(!v.trick.length)return h.slice();const led=cs(v.trick[0].c);let f=h.filter(c=>cs(c)===led);if(f.length)return f;if(v.trump){f=h.filter(c=>cs(c)===v.trump);if(f.length)return f}return h.slice()}
+const isMar=(v,p,c)=>!v.trick.length&&v.trickNo>0&&(cr(c)==='K'||cr(c)==='Q')&&v.hands[p].includes((cr(c)==='K'?'Q':'K')+cs(c));
+
+// ---------- состояние клиента ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const KEY=new URLSearchParams(location.search).get('k')||'';
+const okCode=c=>/^[a-z0-9]{5}$/.test(c||'');
+let token=ls.get('r501token');
+if(!/^[0-9a-f]{32}$/.test(token||'')){token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');ls.set('r501token',token)}
+let code=null,ws=null,V=null,sel=null,err='',net='',retry=null,ping=null,lastPong=0,attempt=0,take=null;
+
+// ---------- сеть ----------
+function wsUrl(){return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?k='+encodeURIComponent(KEY)+'&room='+code}
+function enter(c){
+ code=c;ls.set('r501last',c);V=null;sel=null;
+ const u=new URL(location.href);u.searchParams.set('room',c);history.replaceState(null,'',u);
+ show();connect();
+}
+function connect(){
+ clearTimeout(retry);
+ if(!code)return;
+ try{ws&&ws.close()}catch(e){}
+ net=V?'Переподключаемся…':'Подключаемся к столу…';render();
+ const s=ws=new WebSocket(wsUrl());
+ s.onopen=()=>{if(s!==ws)return;attempt=0;lastPong=Date.now();s.send(JSON.stringify({t:'hello',token,nick:ls.get('r501nick')||'Гость',take}));take=null};
+ s.onmessage=e=>{
+  if(s!==ws)return;
+  if(e.data==='pong'){lastPong=Date.now();return}
+  let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.t==='view'){net='';V=m.v;render()}
+  else if(m.t==='err'){err=m.m;render()}
+  else if(m.t==='gone'){ls.del('r501last');stop();err=m.m||'Стол не найден';code=null;show()}
+ };
+ s.onclose=()=>{
+  if(s!==ws)return;ws=null;if(!code)return;
+  attempt++;const d=Math.min(10000,1000*attempt);
+  net='Нет связи со столом, повтор через '+Math.round(d/1000)+' с…';render();
+  retry=setTimeout(connect,d);
+ };
+}
+function stop(){clearTimeout(retry);const s=ws;ws=null;try{s&&s.close()}catch(e){}}
+// проверка связи: сервер отвечает «pong» на «ping»
+setInterval(()=>{
+ if(!ws||ws.readyState!==1)return;
+ if(Date.now()-lastPong>45000){try{ws.close()}catch(e){};return}
+ try{ws.send('ping')}catch(e){}
+},20000);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState!=='visible'||!code)return;
+ if(!ws||ws.readyState>1)connect();else{try{ws.send('ping')}catch(e){}}
+});
+window.addEventListener('online',()=>{if(code&&(!ws||ws.readyState>1))connect()});
+function send(a,x){
+ err='';sel=null;
+ if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'act',a,x}));
+ else{err='Нет связи со столом, ход не отправлен';render()}
+}
+function leaveTable(){
+ stop();code=null;V=null;sel=null;net='';
+ const u=new URL(location.href);u.searchParams.delete('room');history.replaceState(null,'',u);
+ show();
+}
+
+// ---------- интерфейс ----------
+function cardHtml(c,o={}){
+ const cls=['card',RED[cs(c)]?'r':'',o.sm?'sm':'',o.cls||''].join(' ');
+ const inner=`<b>${RN[cr(c)]}</b><i>${SYM[cs(c)]}</i>${o.m?'<span class="m">марьяж</span>':''}`;
+ return o.btn?`<button class="${cls}" data-a="${o.btn}" data-x="${c}" aria-label="${ctxt(c)}">${inner}</button>`:`<span class="${cls}" aria-label="${ctxt(c)}">${inner}</span>`;
+}
+const back=()=>`<span class="card back"></span>`;
+function show(){$('#home').hidden=!!code;$('#table').hidden=!code;render()}
+function render(){
+ $('#err').textContent=err;
+ if(!code){renderHome();return}
+ renderTable();
+}
+function renderHome(){
+ const g=ls.get('r501last');
+ $('#resume').innerHTML=okCode(g)?`<div class="form"><div style="flex:1"><b>Стол ${esc(g)}</b><p class="info">Вы недавно играли за этим столом</p></div><button data-a="resume">Вернуться за стол</button></div>`:'';
+}
+function link(){const u=new URL(location.origin+'/');u.searchParams.set('k',KEY);u.searchParams.set('room',code);return u.href}
+function seatHtml(v,i){
+ const P=v.players[i];if(!P)return `<div class="seat"><div class="n wait">Свободно</div></div>`;
+ const ph=v.phase,tags=[];
+ if(ph!=='lobby'&&v.dealer===i)tags.push('сдаёт');
+ if(i===0)tags.push('создатель');
+ if(ph==='bid'){if(v.bid.passed[i])tags.push('пас');else if(v.bid.by===i)tags.push('заказ '+v.bid.cur)}
+ if(['prikup','play','end','over'].includes(ph)&&v.declarer===i)tags.push('заказ '+v.contract);
+ if(['play','end','over'].includes(ph))tags.push('взяток '+(v.tricks?.[i]||0));
+ if(v.marr&&v.marr[i])tags.push('марьяжи '+v.marr[i]);
+ if(ph!=='lobby'&&v.counts?.[i]!=null&&!['end','over'].includes(ph))tags.push('карт '+v.counts[i]);
+ const turn=(ph==='bid'&&v.bid.turn===i)||(ph==='play'&&v.turn===i)||(ph==='prikup'&&v.declarer===i)||(ph==='end'&&(v.dealer+1)%3===i);
+ if(turn)tags.push('ход');
+ if(!P.online)tags.push('не в сети');
+ if(i===v.me)tags.push('вы');
+ return `<div class="seat${turn?' turn':''}${P.online?'':' off'}"><div class="n">${esc(P.nick)}</div><div class="s">${v.scores?.[i]??0}</div><div class="tags">${tags.map(t=>`<span class="tag${t==='вы'?' y':t==='не в сети'?' r':''}">${esc(t)}</span>`).join('')}</div></div>`;
+}
+function renderTable(){
+ const el=$('#table'),v=V;
+ const top=`<div class="bar"><button class="ghost" data-a="exit">← Выйти</button><h2>Стол ${esc(code)}</h2>${net?`<span class="net">${esc(net)}</span>`:''}${v&&v.phase!=='lobby'?`<span>раздача ${v.deal} · до ${GOAL}</span>`:''}</div>`;
+ if(!v){el.innerHTML=top+'<p class="wait">Ждём ответа от стола…</p>';return}
+ const i=v.me,ph=v.phase,P=v.players,nmT=k=>esc(nm(v,k));
+ const order=i>=0?[i,(i+1)%3,(i+2)%3]:[0,1,2];
+ let mid='',act='',hand='';
+ if(ph==='lobby'){
+  mid=`<div><p class="info">Код стола</p><p class="code">${esc(code)}</p><p class="big">${P.length}/3</p><p class="info">Отправьте друзьям ссылку — в ней уже есть ключ доступа и код стола.</p></div>`;
+  act=`<button class="ghost" data-a="copy">Скопировать ссылку для друзей</button>`+(i>=0?`<button data-a="start"${P.length===3?'':' disabled'}>Начать игру</button>`:'<p class="info">За столом нет мест.</p>');
+  if(i>0)act+=`<button class="ghost" data-a="leave">Встать из-за стола</button>`;
+ }else{
+  const trump=v.trump?`<span class="trump">Козырь ${SYM[v.trump]} ${MN[v.trump]}</span>`:'<span class="trump">Козыря нет</span>';
+  if(ph==='bid'){
+   mid=`<div class="row">${back()+back()+back()}</div><p class="info">Торговля: <b>${v.bid.cur}</b> у ${nmT(v.bid.by)}. Говорит ${nmT(v.bid.turn)}.</p>`;
+   if(i>=0&&v.bid.turn===i){
+    const mx=maxBid(v.hands[i]),opts=[];for(let x=v.bid.cur+5;x<=mx;x+=5)opts.push(x);
+    act=`<p>Ваше слово. Ваш потолок: ${mx}${mx>120?' (с марьяжами)':''}.</p>`+(opts.length?`<select id="bidv" aria-label="Заказ">${opts.map(x=>`<option>${x}</option>`).join('')}</select><button data-a="bid">Заказать</button>`:'')+`<button class="ghost" data-a="pass">Пас</button>`;
+   }else act=`<p class="info">Говорит ${nmT(v.bid.turn)}</p>`;
+  }else if(ph==='prikup'){
+   mid=`<div class="row">${(v.prikup||[]).map(c=>cardHtml(c)).join('')}</div><p class="info">Прикуп у ${nmT(v.declarer)} (заказ ${v.bid.cur}).</p>`;
+   if(i===v.declarer){
+    const left=[0,1,2].filter(k=>k!==i&&!v.gave.includes(k));
+    if(left.length)act=`<p>${sel?'Кому отдать '+ctxt(sel)+'?':'Нажмите на карту, чтобы отдать её сопернику. Осталось отдать: '+left.length}</p>`+left.map(k=>`<button data-a="give" data-x="${k}"${sel?'':' disabled'}>→ ${nmT(k)}</button>`).join('');
+    else{const mx=Math.max(v.bid.cur,maxBid(v.hands[i])),o=[];for(let x=v.bid.cur;x<=mx;x+=5)o.push(x);
+     act=`<p>${mx>v.bid.cur?'Можно поднять заказ.':'Заказ остаётся '+v.bid.cur+'.'}</p><select id="conv" aria-label="Итоговый заказ">${o.map(x=>`<option>${x}</option>`).join('')}</select><button data-a="go">Играть</button>`}
+   }else act=`<p class="info">${nmT(v.declarer)} раздаёт прикуп…</p>`;
+  }else if(ph==='play'){
+   mid=`<div class="row">${trump}<span class="trump">Взятка ${Math.min(v.trickNo+1,8)} из 8</span></div>`+
+    (v.trick.length?`<div class="row">${v.trick.map(t=>`<div class="slot">${cardHtml(t.c)}${nmT(t.p)}</div>`).join('')}</div>`:`<p class="info">Заходит ${nmT(v.turn)}</p>`)+
+    (v.last?`<div class="slot">Прошлая взятка → ${nmT(v.last.w)}<div class="row">${v.last.cards.map(t=>cardHtml(t.c,{sm:1})).join('')}</div></div>`:'');
+   act=i===v.turn?'<p><b>Ваш ход</b></p>':`<p class="info">Ходит ${nmT(v.turn)}</p>`;
+  }else{
+   const r=v.res,W=v.winners||[];
+   mid=`<div class="res">${ph==='over'?`<p class="big">${W.length>1?'Ничья: '+W.map(nmT).join(' и '):'Победа: '+nmT(W[0])}</p>`:''}<p>${nmT(v.declarer)} ${r.made?'сыграл(а)':'не сыграл(а)'} ${v.contract}: набрано ${r.tot[v.declarer]}.</p>
+   <table><thead><tr><th>Игрок</th><th>Очки</th><th>В запись</th></tr></thead><tbody>${[0,1,2].map(k=>`<tr><td>${nmT(k)}</td><td>${r.tot[k]}</td><td>${r.delta[k]>0?'+':''}${r.delta[k]}</td></tr>`).join('')}</tbody></table>
+   <p class="info">Прикуп был: ${(v.prikup||[]).map(ctxt).join(' ')}</p></div>`;
+   if(ph==='end')act=i===(v.dealer+1)%3?`<button data-a="next">Сдать карты</button>`:`<p class="info">Сдаёт ${nmT((v.dealer+1)%3)}</p>`;
+   else act=i>=0?`<button data-a="newgame">Новая партия</button>`:'';
+  }
+  if(i>=0&&v.hands?.[i]&&!['end','over'].includes(ph)){
+   const h=v.hands[i],ok=ph==='play'&&v.turn===i?legal(v,i):null;
+   hand=`<div class="hand">${h.map(c=>{
+    if(ph==='prikup'&&i===v.declarer&&v.gave.length<2)return cardHtml(c,{btn:'sel',cls:sel===c?'sel':''});
+    if(ok)return ok.includes(c)?cardHtml(c,{btn:'play',cls:'ok',m:isMar(v,i,c)}):cardHtml(c,{cls:'no'});
+    return cardHtml(c);
+   }).join('')}</div>`;
+  }
+  if(i<0){
+   const off=P.map((p,k)=>p.online?-1:k).filter(k=>k>=0);
+   act+=`<p class="info">Вы смотрите игру со стороны.${off.length?' Если вы играли за этим столом с другого устройства, займите своё место:':''}</p>`+off.map(k=>`<button class="ghost" data-a="take" data-x="${k}">Сесть вместо ${nmT(k)}</button>`).join('');
+  }
+ }
+ const hist=v.history?.length?`<table><thead><tr><th>#</th>${[0,1,2].map(k=>`<th>${nmT(k)}</th>`).join('')}</tr></thead><tbody>${v.history.map((h,n)=>`<tr><td>${n+1}</td>${h.map(x=>`<td>${x>0?'+':''}${x}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>Итого</td>${v.scores.map(x=>`<td>${x}</td>`).join('')}</tr></tfoot></table>`:'<p class="wait">Записей пока нет.</p>';
+ el.innerHTML=top+`<div class="felt"><div class="seats">${order.map(k=>seatHtml(v,k)).join('')}</div><div class="mid">${mid}</div>${hand}<div class="act">${act}</div></div>
+ <div class="cols"><div><h3>Запись</h3>${hist}</div><div><h3>Ход игры</h3><ul class="log">${(v.log||[]).slice().reverse().map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div></div>`;
+}
+
+function nickOk(){const n=$('#nick').value.trim().slice(0,20);if(!n){err='Введите имя';render();$('#nick').focus();return null}ls.set('r501nick',n);return n}
+const UI={
+ async create(){
+  if(!nickOk())return;
+  const b=$('#bCreate');b.disabled=true;
+  try{
+   const r=await fetch('/api/create?k='+encodeURIComponent(KEY),{method:'POST'});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||!okCode(j.code)){err=j.error||'Не удалось создать стол';render();return}
+   enter(j.code);
+  }catch(e){err='Нет связи с сервером';render()}
+  finally{b.disabled=false}
+ },
+ join(){
+  if(!nickOk())return;
+  const c=$('#code').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!okCode(c)){err='Код стола — 5 латинских букв и цифр';render();return}
+  enter(c);
+ },
+ resume(){if(!nickOk())return;enter(ls.get('r501last'))},
+ exit(){leaveTable()},
+ async copy(){const L=link();try{await navigator.clipboard.writeText(L);err='Ссылка скопирована — отправьте её друзьям'}catch(e){err='Скопируйте ссылку вручную: '+L}render()},
+ sel(c){sel=sel===c?null:c;render()},
+ give(to){const c=sel;if(c)send('give',{c,to:+to})},
+ bid(){send('bid',+$('#bidv').value)},
+ pass(){send('bid',0)},
+ go(){send('go',+$('#conv').value)},
+ play(c){send('play',c)},
+ take(k){take=+k;connect()},
+ start(){send('start')},leave(){send('leave');setTimeout(leaveTable,300)},next(){send('next')},newgame(){send('newgame')}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const f=UI[b.dataset.a];if(f){if(b.dataset.a!=='copy')err='';f(b.dataset.x)}
+});
+$('#bCreate').onclick=()=>{err='';UI.create()};
+$('#bJoin').onclick=()=>{err='';UI.join()};
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')UI.join()});
+$('#nick').addEventListener('keydown',e=>{if(e.key==='Enter')UI.create()});
+$('#nick').value=ls.get('r501nick')||'';
+const q=(new URLSearchParams(location.search).get('room')||'').toLowerCase();
+if(okCode(q)){$('#code').value=q;if($('#nick').value)enter(q);else{err='Введите имя и нажмите «Войти по коду»';$('#nick').focus()}}
+render();
+}
+</script>
+</body></html>
